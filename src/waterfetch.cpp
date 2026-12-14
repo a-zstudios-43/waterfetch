@@ -217,7 +217,7 @@ int main(int argc, char* argv[])
             kernel = "alpine";
 
         else if(distroID == "rhel")
-            kernel = "rhel";
+            kernel = "redhat_linux";
 
         else
             kernel = "linux";
