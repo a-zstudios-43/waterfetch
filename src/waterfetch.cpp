@@ -73,16 +73,24 @@ string getOSField(const string& key)
 
 string distroToLogo(const string& distro)
 {
-    string path =
-        "/usr/local/share/waterfetch/" +
-        distro +
-        ".txt";
+    string path;
+
+    const char* dataDir = getenv("WATERFETCH_DATA_DIR");
+
+    if (dataDir)
+        path = string(dataDir) + "/" + distro + ".txt";
+    else
+        path = "/usr/local/share/waterfetch/" + distro + ".txt";
+
     ifstream test(path);
 
     if (test)
         return path;
 
-    return "logos/alpine.txt";
+    if (dataDir)
+        return string(dataDir) + "/alpine.txt";
+
+    return "/usr/local/share/waterfetch/alpine.txt";
 }
 
 int getDistroColor(const string& distro)
