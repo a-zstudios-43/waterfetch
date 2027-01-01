@@ -73,24 +73,29 @@ string getOSField(const string& key)
 
 string distroToLogo(const string& distro)
 {
-    string path;
+    string logoName = distro;
+
+    // Match the actual NixOS logo filename
+    if (distro == "nixos")
+        logoName = "NixOS";
 
     const char* dataDir = getenv("WATERFETCH_DATA_DIR");
 
+    string baseDir;
+
     if (dataDir)
-        path = string(dataDir) + "/" + distro + ".txt";
+        baseDir = dataDir;
     else
-        path = "/usr/local/share/waterfetch/" + distro + ".txt";
+        baseDir = "/usr/local/share/waterfetch";
+
+    string path = baseDir + "/" + logoName + ".txt";
 
     ifstream test(path);
 
     if (test)
         return path;
 
-    if (dataDir)
-        return string(dataDir) + "/alpine.txt";
-
-    return "/usr/local/share/waterfetch/alpine.txt";
+    return baseDir + "/alpine.txt";
 }
 
 int getDistroColor(const string& distro)
@@ -123,6 +128,27 @@ int getDistroColor(const string& distro)
         return 196;
 
     return 15;
+}
+
+string getUptime()
+{
+    ifstream file("/proc/uptime");
+
+    double seconds = 0;
+    file >> seconds;
+
+    if (!file)
+        return "Unknown";
+
+    long total = static_cast<long>(seconds);
+
+    long days = total / 86400;
+    long hours = (total % 86400) / 3600;
+    long minutes = (total % 3600) / 60;
+
+    return to_string(days) + "d " +
+           to_string(hours) + "h " +
+           to_string(minutes) + "m";
 }
 
 int main(int argc, char* argv[])
@@ -352,7 +378,7 @@ int main(int argc, char* argv[])
          << "\n";
 
     cout << "Uptime  : "
-         << exec("uptime -p")
+         << getUptime()
          << "\n";
 
     cout << "Shell   : "
